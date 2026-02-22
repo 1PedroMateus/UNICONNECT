@@ -1,0 +1,204 @@
+#include <stdio.h>
+#include <string.h>
+
+// Limites simples para facilitar
+#define MAX_TURMAS 5
+#define MAX_ALUNOS 30
+#define MAX_AULAS 20
+#define MAX_ATIVIDADES 20
+
+// Estruturas básicas do sistema
+struct Aluno {
+    char nome[50];
+};
+
+struct Aula {
+    char data[15];
+    char tema[50];
+};
+
+struct Atividade {
+    char titulo[50];
+    char descricao[100];
+};
+
+struct Turma {
+    char nome[50];
+    int qtdAlunos;
+    int qtdAulas;
+    int qtdAtividades;
+    struct Aluno alunos[MAX_ALUNOS];
+    struct Aula aulas[MAX_AULAS];
+    struct Atividade atividades[MAX_ATIVIDADES];
+};
+
+// Variáveis globais
+struct Turma turmas[MAX_TURMAS];
+int qtdTurmas = 0;
+
+// Funções
+void cadastrarTurma() {
+    if (qtdTurmas >= MAX_TURMAS) {
+        printf("Limite de turmas atingido!\n");
+        return;
+    }
+
+    printf("Nome da turma: ");
+    scanf(" %[^\n]", turmas[qtdTurmas].nome);
+    turmas[qtdTurmas].qtdAlunos = 0;
+    turmas[qtdTurmas].qtdAulas = 0;
+    turmas[qtdTurmas].qtdAtividades = 0;
+
+    qtdTurmas++;
+    printf("Turma cadastrada com sucesso!\n");
+}
+
+void listarTurmas() {
+    if (qtdTurmas == 0) {
+        printf("Nenhuma turma cadastrada.\n");
+        return;
+    }
+
+    printf("\n--- TURMAS CADASTRADAS ---\n");
+    for (int i = 0; i < qtdTurmas; i++) {
+        printf("%d - %s\n", i + 1, turmas[i].nome);
+    }
+}
+
+void cadastrarAluno() {
+    listarTurmas();
+    if (qtdTurmas == 0) return;
+
+    int id;
+    printf("Escolha o número da turma: ");
+    scanf("%d", &id);
+    id--;
+
+    if (id < 0 || id >= qtdTurmas) {
+        printf("Turma inválida!\n");
+        return;
+    }
+
+    struct Turma *t = &turmas[id];
+    if (t->qtdAlunos >= MAX_ALUNOS) {
+        printf("Turma cheia!\n");
+        return;
+    }
+
+    printf("Nome do aluno: ");
+    scanf(" %[^\n]", t->alunos[t->qtdAlunos].nome);
+    t->qtdAlunos++;
+
+    printf("Aluno cadastrado com sucesso!\n");
+}
+
+void registrarAula() {
+    listarTurmas();
+    if (qtdTurmas == 0) return;
+
+    int id;
+    printf("Escolha o número da turma: ");
+    scanf("%d", &id);
+    id--;
+
+    if (id < 0 || id >= qtdTurmas) {
+        printf("Turma inválida!\n");
+        return;
+    }
+
+    struct Turma *t = &turmas[id];
+    printf("Data da aula (ex: 03/11/2025): ");
+    scanf(" %[^\n]", t->aulas[t->qtdAulas].data);
+    printf("Tema da aula: ");
+    scanf(" %[^\n]", t->aulas[t->qtdAulas].tema);
+
+    t->qtdAulas++;
+    printf("Aula registrada com sucesso!\n");
+}
+
+void registrarAtividade() {
+    listarTurmas();
+    if (qtdTurmas == 0) return;
+
+    int id;
+    printf("Escolha o número da turma: ");
+    scanf("%d", &id);
+    id--;
+
+    if (id < 0 || id >= qtdTurmas) {
+        printf("Turma inválida!\n");
+        return;
+    }
+
+    struct Turma *t = &turmas[id];
+    printf("Título da atividade: ");
+    scanf(" %[^\n]", t->atividades[t->qtdAtividades].titulo);
+    printf("Descrição da atividade: ");
+    scanf(" %[^\n]", t->atividades[t->qtdAtividades].descricao);
+
+    t->qtdAtividades++;
+    printf("Atividade registrada com sucesso!\n");
+}
+
+void listarDetalhes() {
+    listarTurmas();
+    if (qtdTurmas == 0) return;
+
+    int id;
+    printf("Escolha o número da turma: ");
+    scanf("%d", &id);
+    id--;
+
+    if (id < 0 || id >= qtdTurmas) {
+        printf("Turma inválida!\n");
+        return;
+    }
+
+    struct Turma *t = &turmas[id];
+    printf("\n===== TURMA: %s =====\n", t->nome);
+
+    printf("\nAlunos:\n");
+    for (int i = 0; i < t->qtdAlunos; i++) {
+        printf(" - %s\n", t->alunos[i].nome);
+    }
+
+    printf("\nAulas:\n");
+    for (int i = 0; i < t->qtdAulas; i++) {
+        printf(" - %s: %s\n", t->aulas[i].data, t->aulas[i].tema);
+    }
+
+    printf("\nAtividades:\n");
+    for (int i = 0; i < t->qtdAtividades; i++) {
+        printf(" - %s -> %s\n", t->atividades[i].titulo, t->atividades[i].descricao);
+    }
+}
+
+// Programa principal
+int main() {
+    int opcao;
+
+    do {
+        printf("\n===== SISTEMA COLABORATIVO =====\n");
+        printf("1 - Cadastrar turma\n");
+        printf("2 - Cadastrar aluno\n");
+        printf("3 - Registrar aula\n");
+        printf("4 - Registrar atividade\n");	
+        printf("5 - Listar detalhes da turma\n");
+        printf("0 - Sair\n");
+        printf("Escolha: ");
+        scanf("%d", &opcao);
+
+        switch (opcao) {
+            case 1: cadastrarTurma(); break;
+            case 2: cadastrarAluno(); break;
+            case 3: registrarAula(); break;
+            case 4: registrarAtividade(); break;
+            case 5: listarDetalhes(); break;
+            case 0: printf("Encerrando o programa...\n"); break;
+            default: printf("Opção inválida!\n");
+        }
+
+    } while (opcao != 0);
+
+    return 0;
+}
